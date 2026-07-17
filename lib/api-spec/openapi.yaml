@@ -3,20 +3,34 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Rafiq Financial App API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: dashboard
+    description: Dashboard summary
+  - name: transactions
+    description: Transaction management
+  - name: goals
+    description: Savings goals management
+  - name: investments
+    description: Investment funds
+  - name: assistant
+    description: AI financial assistant
+  - name: rewards
+    description: Rewards and offers
+  - name: accounts
+    description: Bank account linking
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +38,370 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard summary
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/spending-by-category:
+    get:
+      operationId: getSpendingByCategory
+      tags: [dashboard]
+      summary: Get spending breakdown by category
+      responses:
+        "200":
+          description: Category spending
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CategorySpending"
+
+  /dashboard/monthly-trend:
+    get:
+      operationId: getMonthlyTrend
+      tags: [dashboard]
+      summary: Get monthly income vs expenses trend
+      responses:
+        "200":
+          description: Monthly trend data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MonthlyTrend"
+
+  /transactions:
+    get:
+      operationId: listTransactions
+      tags: [transactions]
+      summary: List transactions
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [all, income, expense]
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of transactions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Transaction"
+    post:
+      operationId: createTransaction
+      tags: [transactions]
+      summary: Create a transaction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransactionInput"
+      responses:
+        "201":
+          description: Created transaction
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+
+  /transactions/{id}:
+    get:
+      operationId: getTransaction
+      tags: [transactions]
+      summary: Get a transaction
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Transaction
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateTransaction
+      tags: [transactions]
+      summary: Update a transaction
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransactionUpdate"
+      responses:
+        "200":
+          description: Updated transaction
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteTransaction
+      tags: [transactions]
+      summary: Delete a transaction
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  /goals:
+    get:
+      operationId: listGoals
+      tags: [goals]
+      summary: List savings goals
+      responses:
+        "200":
+          description: List of goals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Goal"
+    post:
+      operationId: createGoal
+      tags: [goals]
+      summary: Create a savings goal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GoalInput"
+      responses:
+        "201":
+          description: Created goal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Goal"
+
+  /goals/{id}:
+    patch:
+      operationId: updateGoal
+      tags: [goals]
+      summary: Update a savings goal
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GoalUpdate"
+      responses:
+        "200":
+          description: Updated goal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Goal"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteGoal
+      tags: [goals]
+      summary: Delete a savings goal
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  /investments:
+    get:
+      operationId: listInvestments
+      tags: [investments]
+      summary: List investment funds
+      responses:
+        "200":
+          description: List of investment funds
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/InvestmentFund"
+
+  /investments/portfolio:
+    get:
+      operationId: getPortfolio
+      tags: [investments]
+      summary: Get portfolio summary
+      responses:
+        "200":
+          description: Portfolio summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Portfolio"
+
+  /assistant/chat:
+    post:
+      operationId: sendChatMessage
+      tags: [assistant]
+      summary: Send a message to the AI assistant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatMessageInput"
+      responses:
+        "200":
+          description: AI assistant response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatResponse"
+
+  /assistant/history:
+    get:
+      operationId: getChatHistory
+      tags: [assistant]
+      summary: Get chat history
+      responses:
+        "200":
+          description: Chat history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChatMessage"
+
+  /rewards:
+    get:
+      operationId: getRewards
+      tags: [rewards]
+      summary: Get rewards summary and offers
+      responses:
+        "200":
+          description: Rewards
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RewardsSummary"
+
+  /rewards/offers:
+    get:
+      operationId: listOffers
+      tags: [rewards]
+      summary: List available offers
+      responses:
+        "200":
+          description: List of offers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Offer"
+
+  /accounts:
+    get:
+      operationId: listAccounts
+      tags: [accounts]
+      summary: List linked bank accounts
+      responses:
+        "200":
+          description: List of accounts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BankAccount"
+    post:
+      operationId: linkAccount
+      tags: [accounts]
+      summary: Link a bank account (UI only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BankAccountInput"
+      responses:
+        "201":
+          description: Linked account
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BankAccount"
+
+  /accounts/{id}:
+    delete:
+      operationId: unlinkAccount
+      tags: [accounts]
+      summary: Unlink a bank account
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Unlinked
+        "404":
+          description: Not found
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +412,342 @@ components:
       required:
         - status
 
+    DashboardSummary:
+      type: object
+      required: [totalBalance, monthlyIncome, monthlyExpenses, savingsRate, recentTransactions]
+      properties:
+        totalBalance:
+          type: number
+        monthlyIncome:
+          type: number
+        monthlyExpenses:
+          type: number
+        savingsRate:
+          type: number
+        recentTransactions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Transaction"
+
+    CategorySpending:
+      type: object
+      required: [category, amount, percentage, color]
+      properties:
+        category:
+          type: string
+        categoryAr:
+          type: string
+        amount:
+          type: number
+        percentage:
+          type: number
+        color:
+          type: string
+
+    MonthlyTrend:
+      type: object
+      required: [month, income, expenses]
+      properties:
+        month:
+          type: string
+        income:
+          type: number
+        expenses:
+          type: number
+
+    Transaction:
+      type: object
+      required: [id, amount, type, category, description, date, createdAt]
+      properties:
+        id:
+          type: integer
+        amount:
+          type: number
+        type:
+          type: string
+          enum: [income, expense]
+        category:
+          type: string
+        categoryAr:
+          type: string
+        description:
+          type: string
+        descriptionAr:
+          type: ["string", "null"]
+        date:
+          type: string
+        merchantName:
+          type: ["string", "null"]
+        accountId:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+
+    TransactionInput:
+      type: object
+      required: [amount, type, category, description, date]
+      properties:
+        amount:
+          type: number
+        type:
+          type: string
+          enum: [income, expense]
+        category:
+          type: string
+        categoryAr:
+          type: string
+        description:
+          type: string
+        descriptionAr:
+          type: string
+        date:
+          type: string
+        merchantName:
+          type: string
+        accountId:
+          type: integer
+
+    TransactionUpdate:
+      type: object
+      properties:
+        amount:
+          type: number
+        category:
+          type: string
+        categoryAr:
+          type: string
+        description:
+          type: string
+        descriptionAr:
+          type: string
+        date:
+          type: string
+        merchantName:
+          type: string
+
+    Goal:
+      type: object
+      required: [id, name, targetAmount, currentAmount, deadline, category, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        nameAr:
+          type: ["string", "null"]
+        targetAmount:
+          type: number
+        currentAmount:
+          type: number
+        deadline:
+          type: string
+        category:
+          type: string
+        categoryAr:
+          type: ["string", "null"]
+        icon:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    GoalInput:
+      type: object
+      required: [name, targetAmount, currentAmount, deadline, category]
+      properties:
+        name:
+          type: string
+        nameAr:
+          type: string
+        targetAmount:
+          type: number
+        currentAmount:
+          type: number
+        deadline:
+          type: string
+        category:
+          type: string
+        categoryAr:
+          type: string
+        icon:
+          type: string
+
+    GoalUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        nameAr:
+          type: string
+        targetAmount:
+          type: number
+        currentAmount:
+          type: number
+        deadline:
+          type: string
+        category:
+          type: string
+        icon:
+          type: string
+
+    InvestmentFund:
+      type: object
+      required: [id, name, nameAr, returnRate, risk, isSharia, monthlyContribution, totalValue]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        nameAr:
+          type: string
+        description:
+          type: ["string", "null"]
+        descriptionAr:
+          type: ["string", "null"]
+        returnRate:
+          type: number
+        risk:
+          type: string
+          enum: [low, medium, high]
+        riskAr:
+          type: string
+        isSharia:
+          type: boolean
+        monthlyContribution:
+          type: number
+        totalValue:
+          type: number
+
+    Portfolio:
+      type: object
+      required: [totalValue, monthlyReturn, annualReturn, funds]
+      properties:
+        totalValue:
+          type: number
+        monthlyReturn:
+          type: number
+        annualReturn:
+          type: number
+        funds:
+          type: array
+          items:
+            $ref: "#/components/schemas/InvestmentFund"
+
+    ChatMessageInput:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+
+    ChatMessage:
+      type: object
+      required: [id, role, content, createdAt]
+      properties:
+        id:
+          type: integer
+        role:
+          type: string
+          enum: [user, assistant]
+        content:
+          type: string
+        createdAt:
+          type: string
+
+    ChatResponse:
+      type: object
+      required: [message, reply]
+      properties:
+        message:
+          $ref: "#/components/schemas/ChatMessage"
+        reply:
+          $ref: "#/components/schemas/ChatMessage"
+
+    RewardsSummary:
+      type: object
+      required: [points, tier, offers]
+      properties:
+        points:
+          type: integer
+        tier:
+          type: string
+        tierAr:
+          type: string
+        nextTierPoints:
+          type: integer
+        offers:
+          type: array
+          items:
+            $ref: "#/components/schemas/Offer"
+
+    Offer:
+      type: object
+      required: [id, title, titleAr, description, descriptionAr, pointsCost, category, expiresAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        titleAr:
+          type: string
+        description:
+          type: string
+        descriptionAr:
+          type: string
+        pointsCost:
+          type: integer
+        category:
+          type: string
+        categoryAr:
+          type: string
+        logoUrl:
+          type: ["string", "null"]
+        discount:
+          type: ["string", "null"]
+        expiresAt:
+          type: string
+
+    BankAccount:
+      type: object
+      required: [id, bankName, bankNameAr, accountType, maskedNumber, balance, currency, createdAt]
+      properties:
+        id:
+          type: integer
+        bankName:
+          type: string
+        bankNameAr:
+          type: string
+        accountType:
+          type: string
+        accountTypeAr:
+          type: ["string", "null"]
+        maskedNumber:
+          type: string
+        balance:
+          type: number
+        currency:
+          type: string
+        isDefault:
+          type: boolean
+        createdAt:
+          type: string
+
+    BankAccountInput:
+      type: object
+      required: [bankName, bankNameAr, accountType, maskedNumber, balance]
+      properties:
+        bankName:
+          type: string
+        bankNameAr:
+          type: string
+        accountType:
+          type: string
+        accountTypeAr:
+          type: string
+        maskedNumber:
+          type: string
+        balance:
+          type: number
+        currency:
+          type: string
+        isDefault:
+          type: boolean
